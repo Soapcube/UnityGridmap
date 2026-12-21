@@ -71,7 +71,7 @@ namespace Gridmap.Brushes
                 Vector3Int swizzPos = GridmapUtilities.ConvertSwizzleSpace(pos, gridLayout.cellSwizzle);
 
                 // Actual painting implementation goes here.
-                gridmap.PlaceTileAtPoint(GetMeshTile(), swizzPos);
+                gridmap.SetTile(GetMeshTile(), swizzPos);
             }
 
             // Increase the bounds size to bake adjacent chunks as well for rule tiles.
@@ -97,7 +97,7 @@ namespace Gridmap.Brushes
                 // ortientation.
                 Vector3Int swizzPos = GridmapUtilities.ConvertSwizzleSpace(pos, gridLayout.cellSwizzle);
 
-                gridmap.PlaceTileAtPoint(null, swizzPos);
+                gridmap.SetTile(null, swizzPos);
             }
 
             // Bake the mesh after all changes have been made.
@@ -137,7 +137,7 @@ namespace Gridmap.Brushes
         /// <param name="pos">The position on the gridmap to pick.</param>
         private void PickCell(IGridmapEditable gridmap, Vector3Int pos)
         {
-            currentTile = gridmap.GetTileAtPoint(pos);
+            currentTile = gridmap.GetTile(pos);
         }
         #endregion
 

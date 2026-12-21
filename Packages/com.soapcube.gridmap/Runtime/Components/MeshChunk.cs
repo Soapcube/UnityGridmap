@@ -7,7 +7,6 @@
 // Brief Description : Stores data about the tiles in a certain chunk in the gridmap.
 *****************************************************************************/
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace Gridmap
@@ -15,7 +14,7 @@ namespace Gridmap
     /// <summary>
     /// The chunks used in the Gridmap Class
     /// </summary>
-    public class MeshChunk : MonoBehaviour
+    internal class MeshChunk : MonoBehaviour
     {
         [SerializeField, ShowIfNull] private MeshFilter meshFilter;
         [SerializeField, ShowIfNull] private Gridmap gridmap;
@@ -39,25 +38,11 @@ namespace Gridmap
         /// <summary>
         /// Position of the Mesh Chunk
         /// </summary>
-        public Vector3Int Position { get => chunkPosition; set => chunkPosition = value; }
-        public Mesh Mesh { get => mesh; }
-        public bool IsDirty { get => isDirty; internal set => isDirty = value; }
+        internal Vector3Int Position { get => chunkPosition; set => chunkPosition = value; }
+        internal Mesh Mesh { get => mesh; }
+        internal bool IsDirty { get => isDirty; }
 
-        public GridTileBase[] TilesInChunk { get => tilesInChunk; set => tilesInChunk = value; }
-
-        /// <summary>
-        /// Create a new MeshChunk
-        /// </summary>
-        /// <param name="chunkPos">Position of the Chunk, also the position of index 0</param>
-        /// <param name="chunkSize">Size of the chunk, constant for all chunks. All values must be greater than 0</param>
-        //public MeshChunk(Vector3Int position, Vector3Int chunkSize)
-        //{
-        //    this.position = position;
-        //    //This doesn't matter but we always refer to X/Z/Y
-        //    tilesInChunk = new GridTileBase[chunkSize.x * chunkSize.y * chunkSize.z];
-
-        //    this.chunkSize = chunkSize;
-        //}
+        internal GridTileBase[] TilesInChunk { get => tilesInChunk; set => tilesInChunk = value; }
 
         internal void Initialize(Gridmap parentMap, Vector3Int chunkPos, Vector3Int chunkSize, MeshFilter mFilter, MeshRenderer mRend)
         {
@@ -85,7 +70,7 @@ namespace Gridmap
         /// </summary>
         /// <param name="pos">The position of the mesh inside the chunk</param>
         /// <returns></returns>
-        public GridTileBase GetTile(Vector3Int pos)
+        internal GridTileBase GetTile(Vector3Int pos)
         {
             int index = GridmapUtilities.PosToIndex(pos, chunkSize);
             return TilesInChunk[index];
@@ -96,7 +81,7 @@ namespace Gridmap
         /// </summary>
         /// <param name="tile">The tile to be set</param>
         /// <param name="pos">The position of the tile in gridmap space. (Not relative to the chunk)</param>
-        public void SetTile(GridTileBase tile, Vector3Int pos)
+        internal void SetTile(GridTileBase tile, Vector3Int pos)
         {
             int index = GridmapUtilities.PosToIndex(pos, chunkSize);
 
@@ -119,12 +104,17 @@ namespace Gridmap
         /// <summary>
         /// Makes baked updates to this chunk after it is modified.
         /// </summary>
-        public void BakeChunk()
+        internal void BakeChunk()
         {
             MeshHelper.BakeMesh(mesh, tilesInChunk, new BoundsInt(Vector3Int.zero, chunkSize), gridmap, 
                 out List<Material> materials);
             meshRenderer.SetMaterials(materials);
             isDirty = false;
+        }
+
+        internal void MarkDirty()
+        {
+            isDirty = true;
         }
     }
 }

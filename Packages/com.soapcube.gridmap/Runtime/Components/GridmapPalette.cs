@@ -25,7 +25,6 @@ namespace Gridmap
         [SerializeField, ReadOnly] private ScriptableObject paletteData;
         [SerializeField] private Vector3 paletteRotation = new Vector3(-90, 0, 0);
 
-        #region Properties
         public Mesh Mesh
         { 
             get {  return mesh; }
@@ -36,7 +35,7 @@ namespace Gridmap
             }
         }
         public ScriptableObject PaletteData => paletteData;
-        #endregion
+        public GridLayout.CellSwizzle Swizzle => tilemap.cellSwizzle;
 
         /// <summary>
         /// Initialzies the GridPalette on creation.
@@ -58,7 +57,7 @@ namespace Gridmap
         /// </summary>
         /// <param name="pos">The cell position to get the tile of.</param>
         /// <returns>The tile at that position.</returns>
-        public GridTileBase GetTileAtPoint(Vector3Int pos)
+        public GridTileBase GetTile(Vector3Int pos)
         {
             // Flatten cell pos to 2D
             pos.z = 0;
@@ -70,7 +69,7 @@ namespace Gridmap
         /// </summary>
         /// <param name="tile">The tile to place.</param>
         /// <param name="cellPos"> the position of the cell to place at.</param>
-        public void PlaceTileAtPoint(GridTileBase tile, Vector3Int cellPos)
+        public void SetTile(GridTileBase tile, Vector3Int cellPos)
         {
             // Flatten cell pos to 2D.
             cellPos.z = 0;
@@ -133,11 +132,6 @@ namespace Gridmap
                     }
                     return centeredPosition;
             }
-        }
-
-        public GridLayout.CellSwizzle GetSwizzle()
-        {
-            return tilemap.cellSwizzle;
         }
     }
 }

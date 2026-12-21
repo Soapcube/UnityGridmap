@@ -7,7 +7,6 @@
 // Brief Description : Automatically updates and GridPalettes when their associated tilemap changes.
 *****************************************************************************/
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
