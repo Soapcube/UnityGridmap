@@ -79,7 +79,7 @@ namespace Gridmap.Brushes
             // Bake the mesh after all fills.
             if (gridmap is not GridmapPalette)
             {
-                gridmap.Bake(position);
+                gridmap.Bake();
             }
         }
 
@@ -103,7 +103,7 @@ namespace Gridmap.Brushes
             // Bake the mesh after all changes have been made.
             if (gridmap is not GridmapPalette)
             {
-                gridmap.Bake(position);
+                gridmap.Bake();
             }
         }
 

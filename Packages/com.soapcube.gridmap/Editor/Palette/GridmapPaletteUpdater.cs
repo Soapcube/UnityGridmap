@@ -38,9 +38,7 @@ namespace Gridmap.Editor
         {
             if (tilemap.TryGetComponent(out GridmapPalette palette))
             {
-                BoundsInt editedBounds = 
-                    GridmapUtilities.GetBoundsFromPositions(tileChanges.Select(x => x.position).ToArray());
-                palette.Bake(editedBounds);
+                palette.Bake();
 
                 // Save a link to this palette instance from the asset.
                 string path = GetPalettePath(palette);

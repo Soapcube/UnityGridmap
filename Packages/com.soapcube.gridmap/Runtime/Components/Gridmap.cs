@@ -19,7 +19,7 @@ namespace Gridmap
         /// <summary>
         /// Size of the chunks
         /// </summary>
-        private static readonly Vector3Int chunkSize = new(16, 16, 16);
+        private static readonly Vector3Int CHUNK_SIZE = new(16, 16, 16);
         private const float HEXAGON_Y_RATIO = 0.75f;
         private const string ICON_PATH = "Packages/com.soapcube.gridmap/Editor/Icons/d_Gridmap@64.png";
         #endregion
@@ -66,7 +66,7 @@ namespace Gridmap
         /// <param name="point">The point in grid space where the tile is going</param>
         public void PlaceTileAtPoint(GridTileBase tile, Vector3Int point)
         {
-            Vector3Int chunkPos = GridmapUtilities.GridToChunkPos(point, chunkSize);
+            Vector3Int chunkPos = GridmapUtilities.GridToChunkPos(point, CHUNK_SIZE);
 
             if (tile == null)
             {
@@ -74,7 +74,7 @@ namespace Gridmap
                 if (chunks.ContainsKey(chunkPos))
                 {
                     MeshChunk chunk = chunks[chunkPos];
-                    chunk.SetTile(tile, GridmapUtilities.GridToChunkRelativePos(point, chunkSize));
+                    chunk.SetTile(tile, GridmapUtilities.GridToChunkRelativePos(point, CHUNK_SIZE));
 
                     if (chunk.IsEmpty())
                     {
@@ -92,8 +92,10 @@ namespace Gridmap
                 }
 
                 MeshChunk chunk = chunks[chunkPos];
-                chunk.SetTile(tile, GridmapUtilities.GridToChunkRelativePos(point, chunkSize));
+                chunk.SetTile(tile, GridmapUtilities.GridToChunkRelativePos(point, CHUNK_SIZE));
             }
+
+            SetDirty(point);
         }
 
         /// <summary>
@@ -103,9 +105,9 @@ namespace Gridmap
         /// <returns>The tile at that position.  Null if no tile.</returns>
         public GridTileBase GetTileAtPoint(Vector3Int pos)
         {
-            MeshChunk chunk = chunks[GridmapUtilities.GridToChunkPos(pos, chunkSize)];
+            MeshChunk chunk = chunks[GridmapUtilities.GridToChunkPos(pos, CHUNK_SIZE)];
             if (chunk == null) { return null; }
-            return chunk.GetTile(GridmapUtilities.GridToChunkRelativePos(pos, chunkSize));
+            return chunk.GetTile(GridmapUtilities.GridToChunkRelativePos(pos, CHUNK_SIZE));
         }
         #endregion
 
@@ -124,9 +126,9 @@ namespace Gridmap
             MeshChunk chunk = chunkGo.AddComponent<MeshChunk>();
             MeshFilter mFilter = chunkGo.AddComponent<MeshFilter>();
             MeshRenderer mRend = chunkGo.AddComponent<MeshRenderer>();
-            chunk.Initialize(gridmap, chunkPosition, chunkSize, 
+            chunk.Initialize(gridmap, chunkPosition, CHUNK_SIZE, 
                 mFilter, mRend);
-            chunk.transform.localPosition = GetChunkLocalPosition(chunkPosition, chunkSize);
+            chunk.transform.localPosition = GetChunkLocalPosition(chunkPosition, CHUNK_SIZE);
 
             chunks.Add(chunkPosition, chunk);
 
@@ -235,33 +237,78 @@ namespace Gridmap
         #endregion
 
         /// <summary>
+        /// Marks the chunk containing the given grid position as dirty and in need of baking.S
+        /// </summary>
+        /// <param name="dirtyPos"></param>
+        internal void SetDirty(Vector3Int dirtyPos)
+        {
+            Vector3Int chunkPosition = GridmapUtilities.GridToChunkPos(dirtyPos, CHUNK_SIZE);
+            MeshChunk chunk = chunks[chunkPosition];
+            chunk.IsDirty = true;
+
+            // If the edited position was at an edge of the chunk, then we need to mark the adjacent chunk as dirty
+            // as well so that rule tiles update correctly.
+            Vector3Int relativePos = GridmapUtilities.GridToChunkRelativePos(dirtyPos, CHUNK_SIZE);
+            for(int i = 0; i < 3; i++)
+            {
+                if (relativePos[i] == 0)
+                {
+                    Vector3Int adjChunk = chunkPosition;
+                    adjChunk[i] -= 1;
+                    if (chunks.ContainsKey(adjChunk))
+                    {
+                        chunks[adjChunk].IsDirty = true;
+                    }
+                    
+                }
+                else if (relativePos[i] == CHUNK_SIZE[i] - 1)
+                {
+                    Vector3Int adjChunk = chunkPosition;
+                    adjChunk[i] += 1;
+                    if (chunks.ContainsKey(adjChunk))
+                    {
+                        chunks[adjChunk].IsDirty = true;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Bakes the tile mesh information 
         /// </summary>
         /// <param name="editedBounds">Not sure if this is necessary, but this will have info on the edited tiles so 
         /// it could be used to know what chunks to bake.</param>
-        public void Bake(BoundsInt editedBounds)
+        public void Bake()
         {
-            List<Vector3Int> rebakedChunks = new List<Vector3Int>();
-            foreach (Vector3Int pos in editedBounds.allPositionsWithin)
+            //HashSet<Vector3Int> rebakedChunks = new HashSet<Vector3Int>();
+            //foreach (Vector3Int pos in editedBounds.allPositionsWithin)
+            //{
+            //    // The position is always in XYZ notation relative to the orientation of the grid.  Convert to the world
+            //    // ortientation.
+            //    Vector3Int swizzPos = GridmapUtilities.ConvertSwizzleSpace(pos, tilemap.layoutGrid.cellSwizzle);
+
+            //    Vector3Int chunkPosition = GridmapUtilities.GridToChunkPos(swizzPos, chunkSize);
+            //    if (!rebakedChunks.Contains(chunkPosition))
+            //    {
+            //        rebakedChunks.Add(chunkPosition);
+            //    }
+
+            //    // Also check for rebaking adjacent chunks later when we implement rule tiles.
+            //}
+
+            //foreach(Vector3Int pos in rebakedChunks)
+            //{
+            //    if (chunks.ContainsKey(pos))
+            //    {
+            //        BakeChunk(pos);
+            //    }
+            //}
+
+            foreach(var kvPair in chunks)
             {
-                // The position is always in XYZ notation relative to the orientation of the grid.  Convert to the world
-                // ortientation.
-                Vector3Int swizzPos = GridmapUtilities.ConvertSwizzleSpace(pos, tilemap.layoutGrid.cellSwizzle);
-
-                Vector3Int chunkPosition = GridmapUtilities.GridToChunkPos(swizzPos, chunkSize);
-                if (!rebakedChunks.Contains(chunkPosition))
+                if (kvPair.Value.IsDirty)
                 {
-                    rebakedChunks.Add(chunkPosition);
-                }
-
-                // Also check for rebaking adjacent chunks later when we implement rule tiles.
-            }
-
-            foreach(Vector3Int pos in rebakedChunks)
-            {
-                if (chunks.ContainsKey(pos))
-                {
-                    BakeChunk(pos);
+                    BakeChunk(kvPair.Key);
                 }
             }
         }
@@ -269,7 +316,7 @@ namespace Gridmap
         private void BakeChunk(Vector3Int chunkPos)
         {
             // Also reposition chunks if needed.
-            chunks[chunkPos].transform.localPosition = GetChunkLocalPosition(chunkPos, chunkSize);
+            chunks[chunkPos].transform.localPosition = GetChunkLocalPosition(chunkPos, CHUNK_SIZE);
             chunks[chunkPos].BakeChunk();
         }
 

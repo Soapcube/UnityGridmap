@@ -34,11 +34,14 @@ namespace Gridmap
 
         [SerializeField] private Mesh mesh;
 
+        [SerializeField] private bool isDirty;
+
         /// <summary>
         /// Position of the Mesh Chunk
         /// </summary>
         public Vector3Int Position { get => chunkPosition; set => chunkPosition = value; }
         public Mesh Mesh { get => mesh; }
+        public bool IsDirty { get => isDirty; internal set => isDirty = value; }
 
         public GridTileBase[] TilesInChunk { get => tilesInChunk; set => tilesInChunk = value; }
 
@@ -121,6 +124,7 @@ namespace Gridmap
             MeshHelper.BakeMesh(mesh, tilesInChunk, new BoundsInt(Vector3Int.zero, chunkSize), gridmap, 
                 out List<Material> materials);
             meshRenderer.SetMaterials(materials);
+            isDirty = false;
         }
     }
 }
