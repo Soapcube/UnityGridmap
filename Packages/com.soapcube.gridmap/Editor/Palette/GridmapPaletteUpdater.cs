@@ -7,7 +7,6 @@
 // Brief Description : Automatically updates and GridPalettes when their associated tilemap changes.
 *****************************************************************************/
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -38,9 +37,7 @@ namespace Gridmap.Editor
         {
             if (tilemap.TryGetComponent(out GridmapPalette palette))
             {
-                BoundsInt editedBounds = 
-                    GridmapUtilities.GetBoundsFromPositions(tileChanges.Select(x => x.position).ToArray());
-                palette.Bake(editedBounds);
+                palette.Bake();
 
                 // Save a link to this palette instance from the asset.
                 string path = GetPalettePath(palette);

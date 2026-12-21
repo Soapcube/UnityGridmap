@@ -12,10 +12,10 @@ namespace Gridmap
 {
     public interface IGridmapEditable
     {
-        void PlaceTileAtPoint(GridTileBase tile, Vector3Int cellPos);
-        GridTileBase GetTileAtPoint(Vector3Int cellPos);
-        void Bake(BoundsInt editedBounds);
+        void SetTile(GridTileBase tile, Vector3Int cellPos);
+        GridTileBase GetTile(Vector3Int cellPos);
+        void Bake();
         Vector3 GridToCenteredPosition(Vector3Int gridPos);
-        Grid.CellSwizzle GetSwizzle();
+        Grid.CellSwizzle Swizzle { get; }
     }
 }
